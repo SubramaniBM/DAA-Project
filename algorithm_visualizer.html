@@ -6,7 +6,6 @@
     <title>AlgoBoss Visualizer</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👑</text></svg>">
     <meta name="description" content="Interactive visualizer for DAA algorithms including Maximum Subarray (Divide & Conquer), Binary Search (Decrease & Conquer), and 0/1 Knapsack (Dynamic Programming).">
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -28,11 +27,9 @@
             }
         }
     </script>
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         /* Smooth transitions */
@@ -140,7 +137,6 @@
 </head>
 <body class="bg-[#030507] text-slate-300 h-screen w-screen overflow-hidden flex font-sans selection:bg-cyan-500/30">
 
-    <!-- Sidebar -->
     <aside id="sidebar" class="w-60 bg-[#060a12] border-r border-slate-800/50 flex flex-col h-full z-10 flex-shrink-0">
         <div class="p-5 border-b border-slate-800/50 flex items-center space-x-3">
             <div class="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
@@ -171,13 +167,10 @@
         </div>
     </aside>
 
-    <!-- Main Content -->
     <main class="flex-1 flex flex-col min-w-0 relative">
-        <!-- Top Bar -->
         <header class="h-16 bg-[#060a12] border-b border-slate-800/50 flex items-center justify-between px-6 flex-shrink-0 z-10">
             <h2 id="current-algo-title" class="text-xl font-bold text-slate-100 tracking-tight">Maximum Subarray</h2>
             
-            <!-- Controls -->
             <div class="flex items-center space-x-1 bg-[#030507] rounded-xl p-1 border border-slate-800/50">
                 <button onclick="resetAlgo()" class="p-2.5 rounded-lg text-slate-500 hover:text-cyan-400 hover:bg-slate-800/30 transition-all duration-200" title="Reset">
                     <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
@@ -200,17 +193,12 @@
             </div>
         </header>
 
-        <!-- Stage Area Container -->
         <div class="flex-1 flex overflow-hidden">
             
-            <!-- Stage -->
             <div class="flex-1 bg-[#030507] relative overflow-hidden flex flex-col">
-                <!-- Visualization Mount Point -->
                 <div id="viz-container" class="flex-1 flex items-center justify-center p-8 overflow-auto">
-                    <!-- Dynamic rendering here -->
-                </div>
+                    </div>
                 
-                <!-- Step Description Banner — docked at bottom of stage -->
                 <div class="flex-shrink-0 border-t border-slate-800/30">
                     <div id="step-description-banner" class="bg-[#060a12] px-6 py-4 flex items-center space-x-4">
                         <div class="text-cyan-500/70"><i data-lucide="info" class="w-5 h-5"></i></div>
@@ -224,23 +212,19 @@
                     </div>
                 </div>
 
-                <!-- Progress Bar -->
                 <div class="h-0.5 bg-[#060a12] w-full flex-shrink-0">
                     <div id="progress-bar" class="h-full bg-gradient-to-r from-cyan-500 to-indigo-500 w-0 transition-all duration-300"></div>
                 </div>
             </div>
 
-            <!-- Theory + Input Panel -->
             <aside id="theory-panel" class="w-80 bg-[#060a12] border-l border-slate-800/50 flex flex-col flex-shrink-0 z-10 overflow-y-auto">
                 
-                <!-- Input Panel -->
                 <div class="p-4 border-b border-slate-800/30">
                     <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center">
                         <i data-lucide="settings-2" class="w-3.5 h-3.5 mr-2 text-slate-600"></i> Input
                     </h3>
                     <div id="input-panel" class="space-y-2.5">
-                        <!-- Dynamic inputs rendered here -->
-                    </div>
+                        </div>
                     <div id="input-error-msg" class="text-xs text-rose-400 mt-2 hidden"></div>
                     <button onclick="runWithInput()" class="run-btn w-full mt-3 flex items-center justify-center space-x-1.5">
                         <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
@@ -248,25 +232,21 @@
                     </button>
                 </div>
 
-                <!-- Theory -->
                 <div class="p-4 border-b border-slate-800/30">
                     <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center">
                         <i data-lucide="book-open" class="w-3.5 h-3.5 mr-2 text-slate-600"></i> Theory
                     </h3>
                     
                     <div id="theory-content" class="space-y-3">
-                        <!-- Dynamic Theory -->
-                    </div>
+                        </div>
                 </div>
                 
-                <!-- Execution Log -->
                 <div class="p-4 flex-1">
                     <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center">
                         <i data-lucide="terminal" class="w-3.5 h-3.5 mr-2 text-slate-600"></i> Execution Log
                     </h3>
                     <div id="execution-log" class="font-mono text-xs space-y-2 text-slate-400 pb-10">
-                        <!-- Logs here -->
-                    </div>
+                        </div>
                 </div>
             </aside>
         </div>
@@ -326,7 +306,7 @@
                 };
             } else if (algoName === 'binary_search') {
                 const n = params.n;
-                const val = Math.ceil(Math.log2(n || 1));
+                const val = Math.floor(Math.log2(n || 1)) + 1; // Corrected to precise worst-case bound
                 let edgeNote = 'Worst case: target at ends. Best case: exactly at middle.';
                 
                 // Dynamically tell them if we hit the edge case!
@@ -841,11 +821,11 @@
         }
 
         function updatePlayIcon() {
-            const icon = document.getElementById('icon-play');
-            icon.setAttribute('data-lucide', state.playing ? 'pause' : 'play');
+            const btn = document.getElementById('btn-play');
+            // Re-render HTML explicitly to prevent Lucide's createIcons from wrapping/duplicating already-rendered SVGs
+            btn.innerHTML = `<i data-lucide="${state.playing ? 'pause' : 'play'}" class="w-5 h-5" id="icon-play"></i>`;
             lucide.createIcons();
             
-            const btn = document.getElementById('btn-play');
             if (state.playing) {
                 btn.classList.add('bg-cyan-500/10', 'text-cyan-300');
             } else {
@@ -875,11 +855,11 @@
             return div.innerHTML;
         }
 
-        function logExecution(desc, vars) {
+        function logExecution(desc, vars, idx) {
              const logContainer = document.getElementById('execution-log');
              const logEl = document.createElement('div');
              logEl.className = "border-l border-slate-800/50 pl-2.5 py-1 animate-fade-in";
-             logEl.innerHTML = `<span class="text-cyan-500/70 mr-1.5">[${state.currIdx}]</span><span class="text-slate-400">${escapeHtml(desc)}</span><br/><span class="text-slate-600 text-[10px] break-all">${escapeHtml(vars)}</span>`;
+             logEl.innerHTML = `<span class="text-cyan-500/70 mr-1.5">[${idx}]</span><span class="text-slate-400">${escapeHtml(desc)}</span><br/><span class="text-slate-600 text-[10px] break-all">${escapeHtml(vars)}</span>`;
              logContainer.prepend(logEl);
         }
 
@@ -898,8 +878,19 @@
             let pct = state.steps.length > 1 ? (state.currIdx / (state.steps.length - 1)) * 100 : 100;
             document.getElementById('progress-bar').style.width = pct + '%';
             
+            // Synchronize the execution log properly depending on forward/backward tracking
             if (state.currIdx > state.maxLoggedIdx) {
-                logExecution(s.desc, s.vars);
+                for (let i = state.maxLoggedIdx + 1; i <= state.currIdx; i++) {
+                    logExecution(state.steps[i].desc, state.steps[i].vars, i);
+                }
+                state.maxLoggedIdx = state.currIdx;
+            } else if (state.currIdx < state.maxLoggedIdx) {
+                // If stepping backward, we clean out future log elements to remain in sync visually
+                const logContainer = document.getElementById('execution-log');
+                const removeCount = state.maxLoggedIdx - state.currIdx;
+                for (let i = 0; i < removeCount; i++) {
+                    if (logContainer.firstChild) logContainer.removeChild(logContainer.firstChild);
+                }
                 state.maxLoggedIdx = state.currIdx;
             }
 
