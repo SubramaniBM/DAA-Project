@@ -1,0 +1,7 @@
+node_modules/
+.claude/
+.agents/
+.gemini/
+package.json
+package-lock.json
+skills-lock.json

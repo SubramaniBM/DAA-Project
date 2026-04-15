@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlgoBoss Visualizer</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👑</text></svg>">
+    <meta name="description" content="Interactive visualizer for DAA algorithms including Maximum Subarray (Divide & Conquer), Binary Search (Decrease & Conquer), and 0/1 Knapsack (Dynamic Programming).">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            850: '#141e33',
+                            900: '#0a0f1a',
+                            950: '#030507',
+                        }
+                    },
+                    fontFamily: {
+                        mono: ['"JetBrains Mono"', '"Fira Code"', '"SF Mono"', 'Consolas', 'monospace'],
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Smooth transitions */
+        .bar-transition { transition: height 0.4s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease, box-shadow 0.3s ease; }
+        .cell-transition { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .opacity-dim { opacity: 0.15; transform: scale(0.92); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .opacity-full { opacity: 1; transform: scale(1); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        /* Ultra-thin Scrollbars */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+        /* Firefox scrollbar */
+        * { scrollbar-width: thin; scrollbar-color: #1e293b transparent; }
+
+        /* Neon glow keyframes */
+        @keyframes pulse-cyan {
+            0%, 100% { box-shadow: 0 0 8px rgba(6, 182, 212, 0.3); }
+            50% { box-shadow: 0 0 20px rgba(6, 182, 212, 0.6); }
+        }
+        @keyframes pulse-emerald {
+            0%, 100% { box-shadow: 0 0 8px rgba(16, 185, 129, 0.3); }
+            50% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.6); }
+        }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeSlideIn 0.3s ease forwards; }
+
+        /* Override range input for dark theme */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px;
+            border-radius: 2px;
+            background: #1e293b;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #06b6d4;
+            cursor: pointer;
+            box-shadow: 0 0 6px rgba(6, 182, 212, 0.4);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #06b6d4;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 6px rgba(6, 182, 212, 0.4);
+        }
+
+        /* Input styling */
+        .algo-input {
+            background: #030507;
+            border: 1px solid rgba(51, 65, 85, 0.3);
+            border-radius: 0.5rem;
+            padding: 0.4rem 0.6rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: #e2e8f0;
+            width: 100%;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .algo-input:focus {
+            border-color: rgba(6, 182, 212, 0.5);
+            box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.1);
+        }
+        .algo-input::placeholder {
+            color: #334155;
+        }
+        .run-btn {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(99, 102, 241, 0.15));
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            color: #67e8f9;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .run-btn:hover {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(99, 102, 241, 0.25));
+            border-color: rgba(6, 182, 212, 0.5);
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.2);
+        }
+        .input-error {
+            border-color: rgba(244, 63, 94, 0.5) !important;
+            box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.1) !important;
+        }
+    </style>
+</head>
+<body class="bg-[#030507] text-slate-300 h-screen w-screen overflow-hidden flex font-sans selection:bg-cyan-500/30">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-60 bg-[#060a12] border-r border-slate-800/50 flex flex-col h-full z-10 flex-shrink-0">
+        <div class="p-5 border-b border-slate-800/50 flex items-center space-x-3">
+            <div class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                <i data-lucide="cpu" class="w-4 h-4"></i>
+            </div>
+            <h1 class="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-indigo-400 tracking-tight">AlgoBoss</h1>
+        </div>
+        
+        <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+            <p class="text-[10px] font-semibold text-slate-600 uppercase tracking-widest mb-3 px-3">Algorithms</p>
+            
+            <button onclick="switchAlgo('max_subarray')" id="nav-max_subarray" class="w-full flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                <i data-lucide="split-square-vertical" class="w-4 h-4 mr-3 flex-shrink-0"></i>
+                Max Subarray (D&C)
+            </button>
+            <button onclick="switchAlgo('binary_search')" id="nav-binary_search" class="w-full flex items-center px-3 py-2.5 rounded-lg text-sm font-medium text-slate-500 hover:text-slate-300 hover:bg-slate-800/30 transition-all duration-200">
+                <i data-lucide="search" class="w-4 h-4 mr-3 flex-shrink-0"></i>
+                Binary Search
+            </button>
+            <button onclick="switchAlgo('knapsack')" id="nav-knapsack" class="w-full flex items-center px-3 py-2.5 rounded-lg text-sm font-medium text-slate-500 hover:text-slate-300 hover:bg-slate-800/30 transition-all duration-200">
+                <i data-lucide="layout-grid" class="w-4 h-4 mr-3 flex-shrink-0"></i>
+                0/1 Knapsack (DP)
+            </button>
+        </nav>
+        
+        <div class="p-4 border-t border-slate-800/50 text-[10px] text-slate-700 text-center tracking-wide uppercase">
+            DAA Mini Project
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col min-w-0 relative">
+        <!-- Top Bar -->
+        <header class="h-14 bg-[#060a12] border-b border-slate-800/50 flex items-center justify-between px-6 flex-shrink-0 z-10">
+            <h2 id="current-algo-title" class="text-base font-semibold text-slate-200 tracking-tight">Maximum Subarray</h2>
+            
+            <!-- Controls -->
+            <div class="flex items-center space-x-1 bg-[#030507] rounded-xl p-1 border border-slate-800/50">
+                <button onclick="resetAlgo()" class="p-2 rounded-lg text-slate-500 hover:text-cyan-400 hover:bg-slate-800/30 transition-all duration-200" title="Reset">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+                <div class="w-px h-4 bg-slate-800/50 mx-0.5"></div>
+                <button onclick="stepBackward()" class="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/30 transition-all duration-200" title="Step Back">
+                    <i data-lucide="step-back" class="w-4 h-4"></i>
+                </button>
+                <button onclick="togglePlay()" id="btn-play" class="p-2 rounded-lg text-cyan-400 hover:bg-cyan-500/10 transition-all duration-200" title="Auto-Play">
+                    <i data-lucide="play" class="w-4 h-4" id="icon-play"></i>
+                </button>
+                <button onclick="stepForward()" class="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/30 transition-all duration-200" title="Step Forward">
+                    <i data-lucide="step-forward" class="w-4 h-4"></i>
+                </button>
+                <div class="w-px h-4 bg-slate-800/50 mx-0.5"></div>
+                <div class="flex items-center px-2 space-x-2 text-[10px] text-slate-500">
+                    <span class="uppercase tracking-wider">Speed</span>
+                    <input type="range" id="speed-slider" min="100" max="2000" step="100" value="800" class="w-16" oninput="updateSpeed(event)">
+                </div>
+            </div>
+        </header>
+
+        <!-- Stage Area Container -->
+        <div class="flex-1 flex overflow-hidden">
+            
+            <!-- Stage -->
+            <div class="flex-1 bg-[#030507] relative overflow-hidden flex flex-col">
+                <!-- Visualization Mount Point -->
+                <div id="viz-container" class="flex-1 flex items-center justify-center p-8 overflow-auto">
+                    <!-- Dynamic rendering here -->
+                </div>
+                
+                <!-- Step Description Banner — docked at bottom of stage -->
+                <div class="flex-shrink-0 border-t border-slate-800/30">
+                    <div id="step-description-banner" class="bg-[#060a12] px-6 py-3 flex items-center space-x-4">
+                        <div class="text-cyan-500/60"><i data-lucide="info" class="w-4 h-4"></i></div>
+                        <div class="flex-1 min-w-0">
+                            <p id="step-desc-text" class="text-sm font-medium text-slate-300 truncate">Configure input and click Run to start.</p>
+                            <div id="step-vars-text" class="text-xs text-slate-500 mt-0.5 font-mono break-all max-h-10 overflow-y-auto"></div>
+                        </div>
+                        <div class="font-mono text-[10px] text-slate-600 bg-[#030507] px-2.5 py-1 rounded-md border border-slate-800/30 flex-shrink-0">
+                            <span id="step-counter">0</span><span class="text-slate-700">/</span><span id="step-total">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="h-0.5 bg-[#060a12] w-full flex-shrink-0">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-cyan-500 to-indigo-500 w-0 transition-all duration-300"></div>
+                </div>
+            </div>
+
+            <!-- Theory + Input Panel -->
+            <aside id="theory-panel" class="w-72 bg-[#060a12] border-l border-slate-800/50 flex flex-col flex-shrink-0 z-10 overflow-y-auto">
+                
+                <!-- Input Panel -->
+                <div class="p-4 border-b border-slate-800/30">
+                    <h3 class="text-[10px] font-bold text-slate-600 uppercase tracking-widest mb-3 flex items-center">
+                        <i data-lucide="settings-2" class="w-3 h-3 mr-2 text-slate-700"></i> Input
+                    </h3>
+                    <div id="input-panel" class="space-y-2.5">
+                        <!-- Dynamic inputs rendered here -->
+                    </div>
+                    <div id="input-error-msg" class="text-[10px] text-rose-400 mt-2 hidden"></div>
+                    <button onclick="runWithInput()" class="run-btn w-full mt-3 flex items-center justify-center space-x-1.5">
+                        <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+                        <span>Run</span>
+                    </button>
+                </div>
+
+                <!-- Theory -->
+                <div class="p-4 border-b border-slate-800/30">
+                    <h3 class="text-[10px] font-bold text-slate-600 uppercase tracking-widest mb-4 flex items-center">
+                        <i data-lucide="book-open" class="w-3 h-3 mr-2 text-slate-700"></i> Theory
+                    </h3>
+                    
+                    <div id="theory-content" class="space-y-3">
+                        <!-- Dynamic Theory -->
+                    </div>
+                </div>
+                
+                <!-- Execution Log -->
+                <div class="p-4 flex-1">
+                    <h3 class="text-[10px] font-bold text-slate-600 uppercase tracking-widest mb-4 flex items-center">
+                        <i data-lucide="terminal" class="w-3 h-3 mr-2 text-slate-700"></i> Execution Log
+                    </h3>
+                    <div id="execution-log" class="font-mono text-[11px] space-y-1.5 text-slate-500 pb-10">
+                        <!-- Logs here -->
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // ----------------------------------------------------
+        // Default Data (used as placeholders)
+        // ----------------------------------------------------
+        const defaults = {
+            max_subarray: {
+                array: [-1, 3, -4, 5, 2, -1, 3, -6, 2]
+            },
+            binary_search: {
+                array: [0, 2, 4, 6, 8, 10, 12, 14, 16],
+                target: 10
+            },
+            knapsack: {
+                values: [60, 100, 120],
+                weights: [1, 2, 3],
+                capacity: 5
+            }
+        };
+
+        const infoText = {
+            max_subarray: {
+                title: "Maximum Subarray (Divide & Conquer)",
+                recurrence: "T(n) = 2T(n/2) + Θ(n)",
+                desc: "Finds the contiguous subarray with the largest sum by recursively dividing the array in half and finding the max crossing the midpoint."
+            },
+            binary_search: {
+                title: "Binary Search (Decrease & Conquer)",
+                recurrence: "T(n) = T(n/2) + Θ(1)",
+                desc: "Searches a sorted array by repeatedly halving the search interval. Compares the middle element to the target and eliminates one half each iteration."
+            },
+            knapsack: {
+                title: "0/1 Knapsack (Dynamic Programming)",
+                recurrence: "dp[i][w] = max(val + dp[i-1][w-wt], dp[i-1][w])",
+                desc: "Finds the maximum value we can pack in a knapsack. We build a table to avoid recomputing overlapping subproblems."
+            }
+        };
+
+        // Compute dynamic complexity strings based on actual input sizes
+        function getComplexity(algoName, params) {
+            if (algoName === 'max_subarray') {
+                const n = params.n;
+                const val = Math.ceil(n * Math.log2(n || 1));
+                return {
+                    best: 'Ω(n log n)',
+                    avg: 'Θ(n log n)',
+                    worst: 'O(n log n)',
+                    computed: `n = ${n}, O(${n} × log₂${n}) ≈ O(${val})`,
+                    steps: `~${val} operations`,
+                    note: 'D&C approach always completely divides and merges.'
+                };
+            } else if (algoName === 'binary_search') {
+                const n = params.n;
+                const val = Math.ceil(Math.log2(n || 1));
+                let edgeNote = 'Worst case: target at ends. Best case: exactly at middle.';
+                
+                // Dynamically tell them if we hit the edge case!
+                if (params.actualSteps) {
+                    if (params.actualSteps === 1) {
+                        edgeNote = `<span class="text-emerald-400 font-bold">Best-Case hit!</span> Exact middle element in 1 step!`;
+                    } else if (params.actualSteps >= val) {
+                        edgeNote = `<span class="text-rose-400 font-bold">Worst-Case hit!</span> Max search depth reached.`;
+                    } else {
+                        edgeNote = `Average-Case hit in ${params.actualSteps} step(s).`;
+                    }
+                }
+                
+                return {
+                    best: 'Ω(1)',
+                    avg: 'Θ(log n)',
+                    worst: 'O(log n)',
+                    computed: `n = ${n}, O(log₂${n}) ≈ O(${val})`,
+                    steps: params.actualSteps ? `${params.actualSteps} comparisons made (Max ≤ ${val})` : `≤ ${val} comparisons`,
+                    note: edgeNote
+                };
+            } else if (algoName === 'knapsack') {
+                const n = params.n;
+                const W = params.W;
+                const val = n * W;
+                return {
+                    best: 'Ω(n × W)',
+                    avg: 'Θ(n × W)',
+                    worst: 'O(n × W)',
+                    computed: `n = ${n}, W = ${W}, O(${n} × ${W}) = O(${val})`,
+                    steps: `${val} cell computations`,
+                    note: 'Entire grid (n×W) must be filled fully regardless.'
+                };
+            }
+            return { best: '', avg: '', worst: '', computed: '', steps: '', note: '' };
+        }
+
+        // ----------------------------------------------------
+        // State Management
+        // ----------------------------------------------------
+        let state = {
+            algo: 'max_subarray',
+            steps: [],
+            currIdx: 0,
+            playing: false,
+            speed: 800,
+            interval: null,
+            maxLoggedIdx: -1
+        };
+
+        // Robust interval clearing
+        function clearPlayback() {
+            if (state.interval !== null) {
+                clearInterval(state.interval);
+                state.interval = null;
+            }
+            state.playing = false;
+            updatePlayIcon();
+        }
+
+        // ----------------------------------------------------
+        // Input Panel Rendering
+        // ----------------------------------------------------
+
+        function renderInputPanel(algoName) {
+            const panel = document.getElementById('input-panel');
+            const d = defaults[algoName];
+            hideError();
+
+            if (algoName === 'max_subarray') {
+                panel.innerHTML = `
+                    <div>
+                        <label class="text-[10px] text-slate-500 uppercase tracking-wider block mb-1">Array (comma-separated)</label>
+                        <input type="text" id="input-ms-array" class="algo-input" value="${d.array.join(', ')}" placeholder="-1, 3, -4, 5, 2, -1, 3, -6, 2">
+                    </div>
+                `;
+            } else if (algoName === 'binary_search') {
+                panel.innerHTML = `
+                    <div>
+                        <label class="text-[10px] text-slate-500 uppercase tracking-wider block mb-1">Array (auto-sorted on run)</label>
+                        <input type="text" id="input-bs-array" class="algo-input" value="${d.array.join(', ')}" placeholder="0, 2, 4, 6, 8, 10, 12, 14, 16">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-500 uppercase tracking-wider block mb-1">Target Value</label>
+                        <input type="number" id="input-bs-target" class="algo-input" value="${d.target}" placeholder="10">
+                    </div>
+                `;
+            } else if (algoName === 'knapsack') {
+                panel.innerHTML = `
+                    <div>
+                        <label class="text-[10px] text-slate-500 uppercase tracking-wider block mb-1">Values (comma-separated)</label>
+                        <input type="text" id="input-kp-values" class="algo-input" value="${d.values.join(', ')}" placeholder="60, 100, 120">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-500 uppercase tracking-wider block mb-1">Weights (comma-separated)</label>
+                        <input type="text" id="input-kp-weights" class="algo-input" value="${d.weights.join(', ')}" placeholder="1, 2, 3">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-500 uppercase tracking-wider block mb-1">Capacity</label>
+                        <input type="number" id="input-kp-capacity" class="algo-input" value="${d.capacity}" placeholder="5">
+                    </div>
+                `;
+            }
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('input-error-msg');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function hideError() {
+            const el = document.getElementById('input-error-msg');
+            el.textContent = '';
+            el.classList.add('hidden');
+        }
+
+        function parseArrayInput(inputId) {
+            const el = document.getElementById(inputId);
+            if (!el) return null;
+            const raw = el.value.trim();
+            if (!raw) { el.classList.add('input-error'); return null; }
+            const parts = raw.split(',').map(s => s.trim()).filter(s => s !== '');
+            if (parts.length === 0) { el.classList.add('input-error'); return null; }
+            const nums = parts.map(Number);
+            if (nums.some(v => isNaN(v) || !isFinite(v))) { el.classList.add('input-error'); return null; }
+            el.classList.remove('input-error');
+            return nums;
+        }
+
+        function parseIntegerInput(inputId) {
+            const el = document.getElementById(inputId);
+            if (!el) return null;
+            const raw = el.value.trim();
+            if (raw === '') { el.classList.add('input-error'); return null; }
+            const val = Number(raw);
+            if (isNaN(val) || !isFinite(val) || !Number.isInteger(val)) { el.classList.add('input-error'); return null; }
+            el.classList.remove('input-error');
+            return val;
+        }
+
+        function parseNumberInput(inputId) {
+            const el = document.getElementById(inputId);
+            if (!el) return null;
+            const raw = el.value.trim();
+            if (raw === '') { el.classList.add('input-error'); return null; }
+            const val = Number(raw);
+            if (isNaN(val) || !isFinite(val)) { el.classList.add('input-error'); return null; }
+            el.classList.remove('input-error');
+            return val;
+        }
+
+        function getInputData() {
+            hideError();
+            const algo = state.algo;
+
+            if (algo === 'max_subarray') {
+                const arr = parseArrayInput('input-ms-array');
+                if (!arr) { showError('Enter a valid comma-separated list of numbers.'); return null; }
+                if (arr.length < 1) { showError('Array must have at least 1 element.'); return null; }
+                if (arr.length > 20) { showError('Array too large (max 20 elements for visualization).'); return null; }
+                return { array: arr };
+            } else if (algo === 'binary_search') {
+                const arr = parseArrayInput('input-bs-array');
+                const target = parseNumberInput('input-bs-target');
+                if (!arr || target === null) { showError('Enter a valid array and target value.'); return null; }
+                if (arr.length < 1) { showError('Array must have at least 1 element.'); return null; }
+                if (arr.length > 20) { showError('Array too large (max 20 elements for visualization).'); return null; }
+                // Auto-sort the array
+                arr.sort((a, b) => a - b);
+                // Update the input field to show sorted array
+                const inputEl = document.getElementById('input-bs-array');
+                if (inputEl) inputEl.value = arr.join(', ');
+                return { array: arr, target: target };
+            } else if (algo === 'knapsack') {
+                const vals = parseArrayInput('input-kp-values');
+                const wts = parseArrayInput('input-kp-weights');
+                const cap = parseIntegerInput('input-kp-capacity');
+                if (!vals || !wts || cap === null) { showError('Fill in all fields with valid numbers.'); return null; }
+                if (vals.length !== wts.length) { showError('Values and weights must have the same count.'); return null; }
+                if (vals.length < 1) { showError('Need at least 1 item.'); return null; }
+                if (vals.length > 8) { showError('Too many items (max 8 for visualization).'); return null; }
+                if (cap < 1 || cap > 20) { showError('Capacity must be between 1 and 20.'); return null; }
+                // Weights must be positive integers
+                if (wts.some(w => !Number.isInteger(w) || w < 1)) { showError('All weights must be positive integers (≥ 1).'); return null; }
+                if (vals.some(v => v < 0)) { showError('All values must be ≥ 0.'); return null; }
+                // Values should be integers for clean DP display
+                if (vals.some(v => !Number.isInteger(v))) { showError('All values must be integers.'); return null; }
+                return { values: vals, weights: wts, capacity: cap };
+            }
+            return null;
+        }
+
+        function runWithInput() {
+            const data = getInputData();
+            if (!data) return;
+
+            clearPlayback();
+
+            // Generate steps with the provided data
+            if (state.algo === 'max_subarray') {
+                state.steps = generateMaxSubarraySteps(data.array);
+                updateTheoryPanel(state.algo, { n: data.array.length });
+            } else if (state.algo === 'binary_search') {
+                state.steps = generateBinarySearchSteps(data.array, data.target);
+                updateTheoryPanel(state.algo, { n: data.array.length, actualSteps: state.steps.actualSteps });
+            } else if (state.algo === 'knapsack') {
+                state.steps = generateKnapsackSteps(data.values, data.weights, data.capacity);
+                updateTheoryPanel(state.algo, { n: data.values.length, W: data.capacity });
+            }
+
+            state.currIdx = 0;
+            state.maxLoggedIdx = -1;
+            document.getElementById('execution-log').innerHTML = '';
+            renderStep();
+        }
+
+        // ----------------------------------------------------
+        // Generators / Compilers for Step States
+        // ----------------------------------------------------
+        
+        // --- Max Subarray ---
+        function generateMaxSubarraySteps(arrayData) {
+            let steps = [];
+            let A = [...arrayData];
+            const MAX_VAL = Math.max(...A.map(Math.abs)) || 1;
+            
+            function pushStep(desc, vars, left, right, crossLeft = -1, crossRight = -1, highlightRange = null, resultType = '') {
+                steps.push({
+                    type: 'max_subarray', desc, vars,
+                    A, left, right, crossLeft, crossRight, highlightRange, resultType, MAX_VAL
+                });
+            }
+
+            function maxCrossingSum(arr, l, m, h, depth) {
+                pushStep(`Calculating max crossing sum for range [${l}, ${h}] around mid ${m}`, `l=${l}, m=${m}, h=${h}, depth=${depth}`, l, h, m, m, [l, h], 'cross_calc');
+                
+                let sum = 0;
+                let left_sum = -Infinity;
+                let max_left = m;
+                for (let i = m; i >= l; i--) {
+                    sum += arr[i];
+                    if (sum > left_sum) { left_sum = sum; max_left = i; }
+                }
+                
+                sum = 0;
+                let right_sum = -Infinity;
+                let max_right = m + 1;
+                for (let i = m + 1; i <= h; i++) {
+                    sum += arr[i];
+                    if (sum > right_sum) { right_sum = sum; max_right = i; }
+                }
+                
+                pushStep(`Crossing sum result: ${left_sum + right_sum} (left part: ${left_sum}, right part: ${right_sum})`, `max_left=${max_left}, max_right=${max_right}, sum=${left_sum + right_sum}`, l, h, max_left, max_right, [max_left, max_right], 'cross_result');
+                return { sum: left_sum + right_sum, left: max_left, right: max_right };
+            }
+
+            function maxSubArraySum(arr, l, h, depth) {
+                pushStep(`Exploring subarray range [${l}, ${h}]`, `l=${l}, h=${h}, depth=${depth}`, l, h, -1, -1, [l, h], 'divide');
+                
+                if (l === h) {
+                    pushStep(`Base case reached at index ${l}: value ${arr[l]}`, `Index=${l}, Val=${arr[l]}`, l, h, -1, -1, [l, l], 'base');
+                    return { sum: arr[l], left: l, right: h };
+                }
+                
+                let m = Math.floor((l + h) / 2);
+                let L = maxSubArraySum(arr, l, m, depth + 1);
+                let R = maxSubArraySum(arr, m + 1, h, depth + 1);
+                let C = maxCrossingSum(arr, l, m, h, depth + 1);
+                
+                let maxResult;
+                if (L.sum >= R.sum && L.sum >= C.sum) maxResult = L;
+                else if (R.sum >= L.sum && R.sum >= C.sum) maxResult = R;
+                else maxResult = C;
+
+                pushStep(`Max found for range [${l}, ${h}] is ${maxResult.sum}`, `range=[${maxResult.left}, ${maxResult.right}], sum=${maxResult.sum}`, l, h, maxResult.left, maxResult.right, [maxResult.left, maxResult.right], 'combine');
+                return maxResult;
+            }
+
+            pushStep("Initial Array", "A = " + JSON.stringify(A), 0, A.length - 1, -1, -1, null, 'init');
+            let res = maxSubArraySum(A, 0, A.length - 1, 0);
+            pushStep(`Algorithm Complete! Max Sum = ${res.sum}`, `Final Range = [${res.left}, ${res.right}]`, 0, A.length-1, res.left, res.right, [res.left, res.right], 'done');
+            
+            return steps;
+        }
+
+        // --- Binary Search (Standard Implementation) ---
+        function generateBinarySearchSteps(bsArray, bsTarget) {
+            let steps = [];
+            let A = [...bsArray];
+            let target = bsTarget;
+            let actualSteps = 0;
+            
+            function pushStep(desc, vars, low, high, mid, found, done) {
+                steps.push({ type: 'binary_search', desc, vars, A, target, l: low, h: high, m: mid, found, done });
+            }
+
+            let low = 0;
+            let high = A.length - 1;
+            
+            pushStep(
+                `Initial Setup: Searching for target = ${target} in sorted array`,
+                `low=${low}, high=${high}, array=[${A.join(', ')}]`,
+                low, high, -1, false, false
+            );
+            
+            while (low <= high) {
+                actualSteps++;
+                let mid = Math.floor((low + high) / 2);
+                
+                pushStep(
+                    `Compute midpoint: mid = floor((${low} + ${high}) / 2) = ${mid}`,
+                    `low=${low}, mid=${mid}, high=${high}, A[${mid}]=${A[mid]}`,
+                    low, high, mid, false, false
+                );
+                
+                if (A[mid] === target) {
+                    pushStep(
+                        `A[${mid}] = ${A[mid]} == ${target}. Target found at index ${mid}!`,
+                        `low=${low}, mid=${mid}, high=${high}`,
+                        low, high, mid, true, true
+                    );
+                    steps.actualSteps = actualSteps;
+                    return steps;
+                } else if (A[mid] < target) {
+                    pushStep(
+                        `A[${mid}] = ${A[mid]} < ${target}. Eliminate left half, move low to mid + 1`,
+                        `low=${mid + 1}, high=${high}`,
+                        low, high, mid, false, false
+                    );
+                    low = mid + 1;
+                } else {
+                    pushStep(
+                        `A[${mid}] = ${A[mid]} > ${target}. Eliminate right half, move high to mid - 1`,
+                        `low=${low}, high=${mid - 1}`,
+                        low, high, mid, false, false
+                    );
+                    high = mid - 1;
+                }
+            }
+            
+            pushStep(
+                `Search complete: target ${target} not found in array`,
+                `low=${low} > high=${high}, search space exhausted`,
+                low, high, -1, false, true
+            );
+            
+            steps.actualSteps = actualSteps;
+            return steps;
+        }
+
+        // --- 0/1 Knapsack ---
+        function generateKnapsackSteps(kpValues, kpWeights, kpCapacity) {
+            let steps = [];
+            let n = kpValues.length;
+            let W = kpCapacity;
+            let wt = [...kpWeights];
+            let val = [...kpValues];
+            
+            let dp = Array.from({ length: n + 1 }, () => Array(W + 1).fill(0));
+            
+            function pushStep(desc, vars, i, w, srcAbove, srcInc, valToAdd, newValue, computedDp, done = false) {
+                let dpCopy = computedDp.map(row => [...row]);
+                steps.push({ type: 'knapsack', desc, vars, n, W, wt, val, dp: dpCopy, currI: i, currW: w, srcAbove, srcInc, done });
+            }
+
+            pushStep("Initial Setup: DP Table filled with 0s for base cases (i=0 or w=0)", `Weights=[${wt}], Values=[${val}], Max Capacity=${W}`, -1, -1, null, null, 0, 0, dp);
+
+            for (let i = 1; i <= n; i++) {
+                for (let w = 1; w <= W; w++) {
+                    pushStep(`Evaluating Item ${i} (Weight: ${wt[i-1]}, Value: ${val[i-1]}) at capacity ${w}`, `i=${i}, w=${w}`, i, w, {r: i-1, c: w}, null, 0, 0, dp);
+                    
+                    if (wt[i - 1] <= w) {
+                        let valIncluded = val[i - 1] + dp[i - 1][w - wt[i - 1]];
+                        let valExcluded = dp[i - 1][w];
+                        dp[i][w] = Math.max(valIncluded, valExcluded);
+                        
+                        pushStep(`Capacity enough. Max(exclude, include) → Max(${valExcluded}, ${val[i-1]} + ${dp[i-1][w-wt[i-1]]}) = ${dp[i][w]}`, 
+                                `dp[${i}][${w}] = ${dp[i][w]}`, i, w, {r: i-1, c: w}, {r: i-1, c: w - wt[i-1]}, val[i-1], dp[i][w], dp);
+                    } else {
+                        dp[i][w] = dp[i - 1][w];
+                        pushStep(`Capacity exceeded (${wt[i-1]} > ${w}). Cannot include Item ${i}. Copy from above.`, 
+                                `dp[${i}][${w}] = dp[${i-1}][${w}] = ${dp[i][w]}`, i, w, {r: i-1, c: w}, null, 0, dp[i][w], dp);
+                    }
+                }
+            }
+            
+            pushStep(`Knapsack Complete! Max Value = ${dp[n][W]}`, `Result found at dp[${n}][${W}]`, n, W, null, null, 0, 0, dp, true);
+            
+            return steps;
+        }
+
+        // ----------------------------------------------------
+        // Rendering Framework
+        // ----------------------------------------------------
+
+        // Render / update the theory panel with dynamic complexity
+        function updateTheoryPanel(algoName, params) {
+            const c = getComplexity(algoName, params);
+            const theoryHtml = `
+                <div class="bg-[#0a0f1a]/80 rounded-lg p-3 border border-slate-800/30">
+                    <p class="text-[10px] text-slate-500 font-medium mb-2 flex items-center uppercase tracking-wider"><i data-lucide="clock" class="w-3 h-3 mr-1.5 text-cyan-500/60"></i> Time Complexity</p>
+                    <div class="grid grid-cols-3 gap-2 mb-2 text-center">
+                        <div class="bg-[#030507] p-1.5 rounded border border-slate-800/50"><div class="text-[9px] text-emerald-500/70 mb-0.5">Best</div><div class="text-xs font-mono text-slate-300 w-full overflow-hidden text-ellipsis whitespace-nowrap" title="${c.best}">${c.best}</div></div>
+                        <div class="bg-[#030507] p-1.5 rounded border border-slate-800/50"><div class="text-[9px] text-blue-500/70 mb-0.5">Avg</div><div class="text-xs font-mono text-slate-300 w-full overflow-hidden text-ellipsis whitespace-nowrap" title="${c.avg}">${c.avg}</div></div>
+                        <div class="bg-[#030507] p-1.5 rounded border border-slate-800/50"><div class="text-[9px] text-rose-500/70 mb-0.5">Worst</div><div class="text-xs font-mono text-slate-300 w-full overflow-hidden text-ellipsis whitespace-nowrap" title="${c.worst}">${c.worst}</div></div>
+                    </div>
+                    <p class="text-[11px] font-mono text-cyan-300/60 mt-1">${c.computed}</p>
+                    <p class="text-[10px] ${params.actualSteps && params.actualSteps === 1 ? 'text-emerald-400 font-medium' : 'text-slate-500'} mt-1.5">${c.steps}</p>
+                    <div class="mt-2 text-[10px] text-slate-400 bg-slate-800/30 p-2 rounded-md border border-slate-800/50 leading-relaxed">${c.note}</div>
+                </div>
+                <div class="bg-[#0a0f1a]/80 rounded-lg p-3 border border-slate-800/30">
+                    <p class="text-[10px] text-slate-500 font-medium mb-1 flex items-center uppercase tracking-wider"><i data-lucide="activity" class="w-3 h-3 mr-1.5 text-indigo-400/60"></i> Recurrence</p>
+                    <p class="text-sm font-mono text-indigo-400 font-semibold">${infoText[algoName].recurrence}</p>
+                </div>
+                <div class="bg-[#0a0f1a]/30 rounded-lg p-3 text-xs leading-relaxed text-slate-500">
+                    ${infoText[algoName].desc}
+                </div>
+            `;
+            document.getElementById('theory-content').innerHTML = theoryHtml;
+            lucide.createIcons();
+        }
+
+        function initAlgo(algoName) {
+            // Always clear any running playback first
+            clearPlayback();
+            
+            state.algo = algoName;
+
+            // Render the input panel for this algorithm
+            renderInputPanel(algoName);
+            
+            // Generate steps with default data
+            const d = defaults[algoName];
+            let params = {};
+            if (algoName === 'max_subarray') {
+                state.steps = generateMaxSubarraySteps(d.array);
+                params = { n: d.array.length };
+            } else if (algoName === 'binary_search') {
+                state.steps = generateBinarySearchSteps(d.array, d.target);
+                params = { n: d.array.length, actualSteps: state.steps.actualSteps };
+            } else if (algoName === 'knapsack') {
+                state.steps = generateKnapsackSteps(d.values, d.weights, d.capacity);
+                params = { n: d.values.length, W: d.capacity };
+            }
+            
+            state.currIdx = 0;
+            state.maxLoggedIdx = -1;
+            
+            // Update UI
+            document.getElementById('current-algo-title').innerText = infoText[algoName].title;
+            updateTheoryPanel(algoName, params);
+            document.getElementById('execution-log').innerHTML = '';
+            
+            // Nav Highlighting
+            ['max_subarray', 'binary_search', 'knapsack'].forEach(nm => {
+                const nav = document.getElementById('nav-' + nm);
+                if (!nav) return;
+                if(nm === algoName) {
+                    nav.className = 'w-full flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 bg-cyan-500/10 text-cyan-400 border border-cyan-500/20';
+                } else {
+                    nav.className = 'w-full flex items-center px-3 py-2.5 rounded-lg text-sm font-medium text-slate-500 hover:text-slate-300 hover:bg-slate-800/30 transition-all duration-200';
+                }
+            });
+
+            renderStep();
+        }
+
+        function switchAlgo(nm) { initAlgo(nm); }
+        
+        function resetAlgo() {
+            clearPlayback();
+            state.currIdx = 0;
+            state.maxLoggedIdx = -1;
+            document.getElementById('execution-log').innerHTML = '';
+            renderStep();
+        }
+        
+        function updateSpeed(e) {
+            state.speed = 2100 - parseInt(e.target.value);
+            // If currently playing, restart the interval with the new speed
+            if (state.playing) {
+                clearInterval(state.interval);
+                state.interval = setInterval(() => {
+                    if (state.currIdx < state.steps.length - 1) {
+                        stepForward(false);
+                    } else {
+                        clearPlayback();
+                    }
+                }, state.speed);
+            }
+        }
+
+        function togglePlay() {
+            if (state.playing) {
+                clearPlayback();
+                return;
+            }
+            
+            // Guard: don't play if no steps or already at end
+            if (!state.steps.length || state.currIdx >= state.steps.length - 1) return;
+            
+            state.playing = true;
+            updatePlayIcon();
+            state.interval = setInterval(() => {
+                if (state.currIdx < state.steps.length - 1) {
+                    stepForward(false);
+                } else {
+                    clearPlayback();
+                }
+            }, state.speed);
+        }
+
+        function updatePlayIcon() {
+            const icon = document.getElementById('icon-play');
+            icon.setAttribute('data-lucide', state.playing ? 'pause' : 'play');
+            lucide.createIcons();
+            
+            const btn = document.getElementById('btn-play');
+            if (state.playing) {
+                btn.classList.add('bg-cyan-500/10', 'text-cyan-300');
+            } else {
+                btn.classList.remove('bg-cyan-500/10', 'text-cyan-300');
+            }
+        }
+
+        function stepBackward() {
+            clearPlayback();
+            if (state.currIdx > 0) {
+                state.currIdx--;
+                renderStep();
+            }
+        }
+
+        function stepForward(manual = true) {
+            if (manual) clearPlayback();
+            if (state.currIdx < state.steps.length - 1) {
+                state.currIdx++;
+                renderStep();
+            }
+        }
+        
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.appendChild(document.createTextNode(str));
+            return div.innerHTML;
+        }
+
+        function logExecution(desc, vars) {
+             const logContainer = document.getElementById('execution-log');
+             const logEl = document.createElement('div');
+             logEl.className = "border-l border-slate-800/50 pl-2.5 py-1 animate-fade-in";
+             logEl.innerHTML = `<span class="text-cyan-500/70 mr-1.5">[${state.currIdx}]</span><span class="text-slate-400">${escapeHtml(desc)}</span><br/><span class="text-slate-600 text-[10px] break-all">${escapeHtml(vars)}</span>`;
+             logContainer.prepend(logEl);
+        }
+
+        function renderStep() {
+            if (!state.steps.length) return;
+            // Clamp index to valid range
+            if (state.currIdx < 0) state.currIdx = 0;
+            if (state.currIdx >= state.steps.length) state.currIdx = state.steps.length - 1;
+
+            const s = state.steps[state.currIdx];
+            document.getElementById('step-desc-text').innerText = s.desc;
+            document.getElementById('step-vars-text').innerText = s.vars;
+            document.getElementById('step-counter').innerText = state.currIdx;
+            document.getElementById('step-total').innerText = state.steps.length - 1;
+            
+            let pct = state.steps.length > 1 ? (state.currIdx / (state.steps.length - 1)) * 100 : 100;
+            document.getElementById('progress-bar').style.width = pct + '%';
+            
+            if (state.currIdx > state.maxLoggedIdx) {
+                logExecution(s.desc, s.vars);
+                state.maxLoggedIdx = state.currIdx;
+            }
+
+            const viz = document.getElementById('viz-container');
+            viz.innerHTML = '';
+
+            if (s.type === 'max_subarray') renderMaxSubarray(s, viz);
+            else if (s.type === 'binary_search') renderBinarySearch(s, viz);
+            else if (s.type === 'knapsack') renderKnapsack(s, viz);
+        }
+
+        // ----------------------------------------------------
+        // Component Renderers
+        // ----------------------------------------------------
+
+        function renderMaxSubarray(s, container) {
+            const wrapper = document.createElement('div');
+            wrapper.className = "flex items-end justify-center space-x-2 h-64 w-full px-10";
+            
+            const maxH = 200;
+            
+            s.A.forEach((val, i) => {
+                let isCross = (s.crossLeft !== -1 && i >= s.crossLeft && i <= s.crossRight);
+                let isHighlight = s.highlightRange && (i >= s.highlightRange[0] && i <= s.highlightRange[1]);
+                let isDone = s.resultType === 'done' && (i >= s.crossLeft && i <= s.crossRight);
+                
+                let colorClass = 'bg-slate-800/60 border-slate-700/40';
+                if (isDone) colorClass = 'bg-emerald-500/30 border-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.4)]';
+                else if (isCross) colorClass = 'bg-indigo-500/25 border-indigo-400 shadow-[0_0_18px_rgba(99,102,241,0.35)]';
+                else if (isHighlight) colorClass = 'bg-cyan-500/20 border-cyan-400 shadow-[0_0_18px_rgba(6,182,212,0.3)]';
+                
+                let opacityClass = 'opacity-full';
+                if (s.left !== undefined && s.right !== undefined) {
+                    if (s.left !== -1 && (i < s.left || i > s.right)) {
+                         opacityClass = 'opacity-dim';
+                    }
+                }
+                
+                const barH = (Math.abs(val) / s.MAX_VAL) * maxH + 40;
+                
+                const col = document.createElement('div');
+                col.className = `flex flex-col items-center w-12 ${opacityClass} cell-transition`;
+                
+                const text = document.createElement('div');
+                text.className = `mb-2 font-mono text-sm font-bold ${val < 0 ? 'text-rose-400' : 'text-slate-200'}`;
+                text.innerText = val;
+                
+                const bar = document.createElement('div');
+                bar.className = `w-full rounded-t-md border-t-2 bar-transition relative ${colorClass}`;
+                bar.style.height = `${barH}px`;
+                
+                const idx = document.createElement('div');
+                idx.className = "mt-2 text-[10px] text-slate-600 font-mono";
+                idx.innerText = `[${i}]`;
+
+                col.appendChild(text);
+                col.appendChild(bar);
+                col.appendChild(idx);
+                wrapper.appendChild(col);
+            });
+            
+            container.appendChild(wrapper);
+        }
+
+        function renderBinarySearch(s, container) {
+            const wrapper = document.createElement('div');
+            wrapper.className = "flex flex-col items-center justify-center w-full";
+            
+            const arrCont = document.createElement('div');
+            arrCont.className = "flex flex-wrap justify-center gap-2.5 mb-12";
+            
+            s.A.forEach((val, i) => {
+                const isActive = (i >= s.l && i <= s.h);
+                const isMid = (i === s.m);
+                const isTarget = (val === s.target && s.found && isMid);
+                
+                let bgColor = isActive ? 'bg-slate-800/40 border-slate-700/40' : 'bg-[#060a12] border-slate-800/20 opacity-dim';
+                let textColor = isActive ? 'text-slate-200' : 'text-slate-700';
+                
+                if (isMid && !s.found) {
+                     bgColor = 'bg-indigo-500/15 border-indigo-400 shadow-[0_0_20px_rgba(99,102,241,0.3)]';
+                     textColor = 'text-indigo-300 font-bold';
+                } else if (isTarget) {
+                    bgColor = 'bg-emerald-500/15 border-emerald-400 shadow-[0_0_25px_rgba(16,185,129,0.5)]';
+                    textColor = 'text-emerald-400 font-bold';
+                }
+
+                const box = document.createElement('div');
+                box.className = `w-14 h-14 flex items-center justify-center rounded-lg border-2 cell-transition relative ${bgColor}`;
+                
+                const valText = document.createElement('span');
+                valText.className = `text-lg font-mono font-semibold ${textColor}`;
+                valText.innerText = val;
+                
+                // Pointer indicators
+                if (isMid) {
+                    const caret = document.createElement('div');
+                    caret.className = "absolute -bottom-9 left-1/2 transform -translate-x-1/2 flex flex-col items-center text-indigo-400";
+                    caret.innerHTML = `<i data-lucide="chevron-up" class="w-4 h-4"></i><span class="text-[9px] uppercase font-bold tracking-wider">Mid</span>`;
+                    box.appendChild(caret);
+                }
+                if (i === s.l && i === s.h && i !== s.m && !s.done) {
+                    const caret = document.createElement('div');
+                    caret.className = "absolute -bottom-9 left-1/2 transform -translate-x-1/2 flex flex-col items-center text-cyan-500/50";
+                    caret.innerHTML = `<i data-lucide="chevron-up" class="w-4 h-4"></i><span class="text-[9px] uppercase font-bold tracking-wider">Lo=Hi</span>`;
+                    box.appendChild(caret);
+                } else {
+                    if (i === s.l && i !== s.m && !s.done) {
+                        const caret = document.createElement('div');
+                        caret.className = "absolute -bottom-9 left-1/2 transform -translate-x-1/2 flex flex-col items-center text-cyan-500/50";
+                        caret.innerHTML = `<i data-lucide="chevron-up" class="w-4 h-4"></i><span class="text-[9px] uppercase font-bold tracking-wider">Lo</span>`;
+                        box.appendChild(caret);
+                    }
+                    if (i === s.h && i !== s.m && !s.done) {
+                        const caret = document.createElement('div');
+                        caret.className = "absolute -bottom-9 left-1/2 transform -translate-x-1/2 flex flex-col items-center text-cyan-500/50";
+                        caret.innerHTML = `<i data-lucide="chevron-up" class="w-4 h-4"></i><span class="text-[9px] uppercase font-bold tracking-wider">Hi</span>`;
+                        box.appendChild(caret);
+                    }
+                }
+                
+                // Index label at top
+                const idxLabel = document.createElement('div');
+                idxLabel.className = "absolute -top-6 left-1/2 transform -translate-x-1/2 text-[9px] font-mono text-slate-700";
+                idxLabel.innerText = i;
+                box.appendChild(idxLabel);
+                
+                box.appendChild(valText);
+                arrCont.appendChild(box);
+            });
+            
+            const targetInfo = document.createElement('div');
+            targetInfo.className = "flex space-x-4 items-center bg-[#060a12] p-3 rounded-lg border border-slate-800/30 mt-4";
+            targetInfo.innerHTML = `
+                <div class="text-xs text-slate-500 uppercase tracking-wider">Target</div>
+                <div class="text-lg font-mono text-emerald-400 font-bold bg-[#030507] border border-slate-800/30 px-4 py-1.5 rounded-md">${s.target}</div>
+            `;
+            
+            wrapper.appendChild(arrCont);
+            wrapper.appendChild(targetInfo);
+            container.appendChild(wrapper);
+            lucide.createIcons();
+        }
+
+        function renderKnapsack(s, container) {
+            // Scrollable outer wrapper
+            const scrollWrapper = document.createElement('div');
+            scrollWrapper.className = "w-full max-w-full overflow-x-auto overflow-y-auto px-4";
+            
+            const wrapper = document.createElement('div');
+            wrapper.className = "flex flex-col items-center bg-[#060a12] border border-slate-800/30 p-5 rounded-xl relative min-w-max mx-auto";
+            
+            const table = document.createElement('table');
+            table.className = "border-collapse z-10 relative";
+            
+            // Header
+            const thead = document.createElement('thead');
+            const headTr = document.createElement('tr');
+            headTr.innerHTML = `<th class="p-2.5 text-[10px] text-slate-600 font-medium border-b border-r border-slate-800/30 uppercase tracking-wider">Item \\ Cap</th>`;
+            for (let w = 0; w <= s.W; w++) {
+                let cellClass = (s.currW === w) ? 'text-indigo-400 font-bold bg-indigo-500/5' : 'text-slate-500 font-medium';
+                headTr.innerHTML += `<th class="p-2.5 text-sm font-mono border-b border-slate-800/30 min-w-[48px] ${cellClass}">${w}</th>`;
+            }
+            thead.appendChild(headTr);
+            table.appendChild(thead);
+            
+            // Body
+            const tbody = document.createElement('tbody');
+            for (let i = 0; i <= s.n; i++) {
+                const tr = document.createElement('tr');
+                
+                let rowLabel = i === 0 ? '∅' : `I${i}(${s.wt[i-1]}w, ${s.val[i-1]}v)`;
+                let rowHeadClass = (s.currI === i && i !== 0) ? 'text-cyan-400 font-bold bg-cyan-500/5 border-r border-slate-800/30' : 'text-slate-600 text-[11px] font-mono border-r border-slate-800/30';
+                tr.innerHTML = `<td class="p-2.5 ${rowHeadClass} whitespace-nowrap text-right">${rowLabel}</td>`;
+                
+                for (let w = 0; w <= s.W; w++) {
+                    const isCurr = (i === s.currI && w === s.currW);
+                    const isSrcAbove = s.srcAbove && s.srcAbove.r === i && s.srcAbove.c === w;
+                    const isSrcInc = s.srcInc && s.srcInc.r === i && s.srcInc.c === w;
+                    
+                    let bgClass = '';
+                    let textClass = 'text-slate-400';
+                    let borderClass = 'border-slate-800/20';
+                    let scale = '';
+                    let ring = '';
+
+                    const isDone = s.done && isCurr;
+
+                    if (isDone) {
+                        bgClass = 'bg-emerald-500/15';
+                        borderClass = 'border-emerald-400';
+                        textClass = 'text-emerald-400 font-bold';
+                        scale = 'scale-110 z-10 relative';
+                        ring = 'ring-2 ring-emerald-400/50 shadow-[0_0_20px_rgba(16,185,129,0.3)]';
+                    } else if (isCurr) {
+                        bgClass = 'bg-cyan-500/15';
+                        borderClass = 'border-cyan-400';
+                        textClass = 'text-cyan-300 font-bold';
+                        scale = 'scale-110 z-10 relative';
+                        ring = 'ring-2 ring-cyan-400/50 shadow-[0_0_15px_rgba(6,182,212,0.25)]';
+                    } else if (isSrcAbove) {
+                        bgClass = 'bg-indigo-500/10';
+                        borderClass = 'border-indigo-500/30';
+                        textClass = 'text-indigo-300';
+                        ring = 'ring-1 ring-indigo-500/30';
+                        scale = 'scale-105 z-10 relative';
+                    } else if (isSrcInc) {
+                        bgClass = 'bg-emerald-500/10';
+                        borderClass = 'border-emerald-500/30';
+                        textClass = 'text-emerald-300';
+                        ring = 'ring-1 ring-emerald-500/30';
+                        scale = 'scale-105 z-10 relative';
+                    }
+
+                    tr.innerHTML += `<td class="p-0 border ${borderClass} text-center cell-transition">
+                        <div class="h-9 w-11 m-0.5 flex items-center justify-center font-mono text-sm rounded ${bgClass} ${textClass} ${scale} ${ring} transition-all duration-300 mx-auto">
+                            ${s.dp[i][w]}
+                        </div>
+                    </td>`;
+                }
+                tbody.appendChild(tr);
+            }
+            
+            table.appendChild(tbody);
+            wrapper.appendChild(table);
+            
+            // Legend
+            if (s.currI > 0) {
+                const legend = document.createElement('div');
+                legend.className = "flex space-x-5 mt-4 text-[10px] z-10 relative border-t border-slate-800/30 pt-3 w-full justify-center";
+                if (s.done) {
+                    legend.innerHTML = `
+                        <div class="flex items-center space-x-1.5"><div class="w-2.5 h-2.5 bg-emerald-500/15 border-2 border-emerald-400/50 rounded-sm"></div><span class="text-emerald-400/70">Result</span></div>
+                    `;
+                } else {
+                    legend.innerHTML = `
+                        <div class="flex items-center space-x-1.5"><div class="w-2.5 h-2.5 bg-indigo-500/15 border border-indigo-500/30 rounded-sm"></div><span class="text-slate-500">Exclude</span></div>
+                        <div class="flex items-center space-x-1.5"><div class="w-2.5 h-2.5 bg-emerald-500/15 border border-emerald-500/30 rounded-sm"></div><span class="text-slate-500">Include</span></div>
+                        <div class="flex items-center space-x-1.5"><div class="w-2.5 h-2.5 bg-cyan-500/15 border-2 border-cyan-400/50 rounded-sm"></div><span class="text-cyan-400/70">Current</span></div>
+                    `;
+                }
+                wrapper.appendChild(legend);
+            }
+            
+            scrollWrapper.appendChild(wrapper);
+            container.appendChild(scrollWrapper);
+        }
+
+        // Allow Enter key in inputs to trigger run
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && e.target.classList.contains('algo-input')) {
+                runWithInput();
+            }
+        });
+
+        // Run Init
+        window.onload = () => {
+            initAlgo('max_subarray');
+        };
+
+    </script>
+</body>
+</html>
