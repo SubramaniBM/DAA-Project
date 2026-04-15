@@ -13,7 +13,7 @@ An interactive, step-by-step visualizer for **Design and Analysis of Algorithms 
 - **Step-by-step visualization** with play, pause, step forward & backward controls
 - **Custom input support** — enter your own arrays, targets, weights, and values
 - **Live complexity analysis** — dynamically computes Big-O for your input size
-- **Execution log** — real-time trace of each algorithmic step
+- **Execution log** — real-time trace of each algorithmic step, dynamically updating when stepping forward or backward
 - **Theory panel** — recurrence relations, best/avg/worst case breakdown
 - **Responsive dark UI** — built with Tailwind CSS, Lucide Icons, and JetBrains Mono
 
